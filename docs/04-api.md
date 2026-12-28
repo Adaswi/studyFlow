@@ -34,13 +34,22 @@ https://supabase.com/docs
 
 Supabase automatycznie generuje REST API na podstawie utworzonych tabel w bazie danych PostgreSQL.
 
-Przykładowy adres API:
+Adres REST API:
 
 ```text
 https://<project-id>.supabase.co/rest/v1/
 ```
 
-Dokładny adres zostanie uzupełniony po utworzeniu projektu.
+`project-id` pochodzi z panelu Supabase (Project URL). Klucze (`anon`, `service_role`) nie są umieszczane w dokumentacji. W aplikacji URL i klucz `anon` trafiają do `src/environments/environment.ts`.
+
+Profil użytkownika:
+
+```http
+GET /profiles?id=eq.<UUID>
+PATCH /profiles?id=eq.<UUID>
+```
+
+W bazie pole nazywa się `full_name`. W Angularze mapowane jest na `fullName`.
 
 ---
 
@@ -235,13 +244,15 @@ Dodatkowo planowane jest wyszukiwanie pełnotekstowe po nazwach celów oraz zada
 
 Za proces uwierzytelniania użytkowników odpowiadać będzie Supabase Auth.
 
-Planowana funkcjonalność obejmuje:
+Funkcjonalność Auth:
 
-- rejestrację użytkowników,
-- logowanie użytkowników,
-- wylogowanie użytkowników,
-- zarządzanie aktywną sesją,
-- odzyskiwanie dostępu do konta.
+- rejestracja (`signUp`) z metadanymi `full_name`,
+- logowanie (`signInWithPassword`) po adresie email,
+- wylogowanie (`signOut`),
+- sesja w Supabase Auth (token nie jest przechowywany ręcznie w aplikacji),
+- reset hasła (`resetPasswordForEmail`) oraz ustawienie nowego hasła (`updateUser`).
+
+Tabela `profiles` (RLS i trigger przy rejestracji) jest skonfigurowana w projekcie Supabase.
 
 Po poprawnym zalogowaniu użytkownik otrzymuje token dostępu wykorzystywany podczas komunikacji z API.
 
@@ -305,7 +316,7 @@ Przykłady:
 
 Projekt jest zależny od dostępności zewnętrznej usługi Supabase. Ewentualna awaria platformy może uniemożliwić dostęp do danych lub wykonywanie operacji zapisu.
 
-Darmowy plan Supabase posiada ograniczone zasoby bazy danych oraz przestrzeni przeznaczonej na pliki, jednak przewidywana skala projektu StudyFlow nie powinna przekroczyć tych limitów.
+Darmowy plan Supabase posiada ograniczone zasoby bazy danych oraz przestrzeni przeznaczonej na pliki, jednak przewidywana skala projektu StudyFlow nie powinna przekroczyć tych limitów. Projekt na planie darmowym może zostać wstrzymany (pauza) po okresie bezczynności — przed demonstracją należy go ponownie uruchomić w panelu.
 
 Aplikacja wymaga połączenia z Internetem, ponieważ wszystkie dane przechowywane są poza urządzeniem użytkownika.
 
