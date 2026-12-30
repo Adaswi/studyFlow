@@ -19,7 +19,7 @@ Kod frontendowy zostanie podzielony według obszarów funkcjonalnych. Dzięki te
 Główne warstwy:
 
 - **features** – samodzielne obszary aplikacji (uwierzytelnianie, cele, zadania itd.). Widoki, serwisy i modele znajdują się w katalogu danego feature’a.
-- **core** – elementy współdzielone w całej aplikacji i tworzone jako singletony, m.in. klient Supabase i guardy.
+- **core** – elementy współdzielone w całej aplikacji i tworzone jako singletony, m.in. klient Supabase, guardy oraz ewentualny interceptor.
 - **shared** – reużywalne komponenty interfejsu bez logiki domenowej, np. stany pustej listy i ładowania oraz dialog potwierdzenia.
 
 Komunikacja z backendem odbywa się przez serwisy Angulara. Serwis należy do feature’a, którego danych dotyczy (np. `goals/goal.service.ts`), a nie do wspólnego katalogu `services/`.
@@ -31,16 +31,24 @@ src/app/
 ├── core/
 │   ├── supabase.client.ts
 │   └── auth.guard.ts
+├── shared/
+│   ├── empty-state/
+│   └── loading-state/
+├── layout/
+│   └── shell/
 ├── features/
 │   ├── auth/
-│   │   ├── auth-page.ts
-│   │   └── auth.service.ts
+│   │   ├── login/
+│   │   ├── register/
+│   │   └── auth.routes.ts
 │   ├── dashboard/
 │   ├── goals/
 │   │   ├── goal-list/
 │   │   ├── goal-detail/
 │   │   ├── goal-form/
-│   │   └── goal.service.ts
+│   │   ├── goal.service.ts
+│   │   ├── goal.model.ts
+│   │   └── goals.routes.ts
 │   ├── tasks/
 │   ├── materials/
 │   ├── schedule/
@@ -50,10 +58,12 @@ src/app/
 └── app.ts
 ```
 
-- **core/** – klient Supabase oraz guardy (`authGuard`, `guestGuard`).
-- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron oraz serwis. Typy celu są w `goal.service.ts`. Trasy celów są w `app.routes.ts` (jak auth).
-- **app.routes.ts** – główna konfiguracja routingu.
-- **app.ts** – główny komponent aplikacji (navbar i `router-outlet`).
+- **core/** – konfiguracja dostępu do Supabase oraz ochrona tras wymagających zalogowania.
+- **shared/** – wspólne, „głupie” komponenty UI. Otrzymują dane przez `input()` i nie komunikują się bezpośrednio z API.
+- **layout/** – wspólny szkielet widoków po zalogowaniu (nazwa aplikacji, użytkownik, nawigacja), zgodnie z układem opisanym w dokumentacji UX.
+- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron, plik tras (`*.routes.ts`) oraz powiązany serwis i model.
+- **app.routes.ts** – główna konfiguracja routingu. Feature’y są ładowane leniwie przez `loadChildren` lub `loadComponent`.
+- **app.ts** – główny komponent aplikacji.
 
 Nazwy plików zapisane są z myślnikami, np. `goal-list.ts`. Strony (listy, formularze, szczegóły) odpowiadają za pobieranie danych przez serwis feature’a. Komponenty z `shared/` odpowiadają wyłącznie za prezentację.
 
@@ -81,8 +91,8 @@ Przykładowy przepływ danych podczas pobierania zadań:
 1. Użytkownik otwiera widok listy zadań w feature `tasks`.
 2. Komponent listy wywołuje metodę `task.service` znajdującego się w tym samym katalogu.
 3. Serwis pobiera dane z Supabase.
-4. Komponent zapisuje wynik w Signals (lista, loading, błąd) i odświeża widok.
-5. Serwis celów nie trzyma globalnej listy — stan należy do otwartego ekranu. Sesja użytkownika nadal jest w `AuthService`.
+4. Pobrane dane zostają zapisane w stanie zarządzanym za pomocą Signals.
+5. Komponent reaguje na zmianę stanu i aktualizuje wyświetlaną listę.
 
 Komunikacja z backendem będzie obejmować dodawanie, pobieranie, edytowanie i usuwanie celów, zadań oraz materiałów. Operacje na plikach będą realizowane za pomocą Supabase Storage, natomiast ich podstawowe informacje będą przechowywane w bazie danych.
 
