@@ -19,7 +19,7 @@ Kod frontendowy zostanie podzielony według obszarów funkcjonalnych. Dzięki te
 Główne warstwy:
 
 - **features** – samodzielne obszary aplikacji (uwierzytelnianie, cele, zadania itd.). Widoki, serwisy i modele znajdują się w katalogu danego feature’a.
-- **core** – elementy współdzielone w całej aplikacji i tworzone jako singletony, m.in. klient Supabase, guardy oraz ewentualny interceptor.
+- **core** – elementy współdzielone w całej aplikacji i tworzone jako singletony, m.in. klient Supabase i guardy.
 - **shared** – reużywalne komponenty interfejsu bez logiki domenowej, np. stany pustej listy i ładowania oraz dialog potwierdzenia.
 
 Komunikacja z backendem odbywa się przez serwisy Angulara. Serwis należy do feature’a, którego danych dotyczy (np. `goals/goal.service.ts`), a nie do wspólnego katalogu `services/`.
@@ -31,16 +31,10 @@ src/app/
 ├── core/
 │   ├── supabase.client.ts
 │   └── auth.guard.ts
-├── shared/
-│   ├── empty-state/
-│   └── loading-state/
-├── layout/
-│   └── shell/
 ├── features/
 │   ├── auth/
-│   │   ├── login/
-│   │   ├── register/
-│   │   └── auth.routes.ts
+│   │   ├── auth-page.ts
+│   │   └── auth.service.ts
 │   ├── dashboard/
 │   ├── goals/
 │   │   ├── goal-list/
@@ -58,12 +52,10 @@ src/app/
 └── app.ts
 ```
 
-- **core/** – konfiguracja dostępu do Supabase oraz ochrona tras wymagających zalogowania.
-- **shared/** – wspólne, „głupie” komponenty UI. Otrzymują dane przez `input()` i nie komunikują się bezpośrednio z API.
-- **layout/** – wspólny szkielet widoków po zalogowaniu (nazwa aplikacji, użytkownik, nawigacja), zgodnie z układem opisanym w dokumentacji UX.
+- **core/** – klient Supabase oraz guardy (`authGuard`, `guestGuard`).
 - **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron, plik tras (`*.routes.ts`) oraz powiązany serwis i model.
 - **app.routes.ts** – główna konfiguracja routingu. Feature’y są ładowane leniwie przez `loadChildren` lub `loadComponent`.
-- **app.ts** – główny komponent aplikacji.
+- **app.ts** – główny komponent aplikacji (navbar i `router-outlet`).
 
 Nazwy plików zapisane są z myślnikami, np. `goal-list.ts`. Strony (listy, formularze, szczegóły) odpowiadają za pobieranie danych przez serwis feature’a. Komponenty z `shared/` odpowiadają wyłącznie za prezentację.
 
