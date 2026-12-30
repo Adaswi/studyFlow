@@ -40,9 +40,7 @@ src/app/
 │   │   ├── goal-list/
 │   │   ├── goal-detail/
 │   │   ├── goal-form/
-│   │   ├── goal.service.ts
-│   │   ├── goal.model.ts
-│   │   └── goals.routes.ts
+│   │   └── goal.service.ts
 │   ├── tasks/
 │   ├── materials/
 │   ├── schedule/
@@ -53,8 +51,8 @@ src/app/
 ```
 
 - **core/** – klient Supabase oraz guardy (`authGuard`, `guestGuard`).
-- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron, plik tras (`*.routes.ts`) oraz powiązany serwis i model.
-- **app.routes.ts** – główna konfiguracja routingu. Feature’y są ładowane leniwie przez `loadChildren` lub `loadComponent`.
+- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron oraz serwis. Typy celu są w `goal.service.ts`. Trasy celów są w `app.routes.ts` (jak auth).
+- **app.routes.ts** – główna konfiguracja routingu.
 - **app.ts** – główny komponent aplikacji (navbar i `router-outlet`).
 
 Nazwy plików zapisane są z myślnikami, np. `goal-list.ts`. Strony (listy, formularze, szczegóły) odpowiadają za pobieranie danych przez serwis feature’a. Komponenty z `shared/` odpowiadają wyłącznie za prezentację.
@@ -83,8 +81,8 @@ Przykładowy przepływ danych podczas pobierania zadań:
 1. Użytkownik otwiera widok listy zadań w feature `tasks`.
 2. Komponent listy wywołuje metodę `task.service` znajdującego się w tym samym katalogu.
 3. Serwis pobiera dane z Supabase.
-4. Pobrane dane zostają zapisane w stanie zarządzanym za pomocą Signals.
-5. Komponent reaguje na zmianę stanu i aktualizuje wyświetlaną listę.
+4. Komponent zapisuje wynik w Signals (lista, loading, błąd) i odświeża widok.
+5. Serwis celów nie trzyma globalnej listy — stan należy do otwartego ekranu. Sesja użytkownika nadal jest w `AuthService`.
 
 Komunikacja z backendem będzie obejmować dodawanie, pobieranie, edytowanie i usuwanie celów, zadań oraz materiałów. Operacje na plikach będą realizowane za pomocą Supabase Storage, natomiast ich podstawowe informacje będą przechowywane w bazie danych.
 
