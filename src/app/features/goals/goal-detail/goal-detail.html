@@ -1,0 +1,65 @@
+<section class="page">
+  <a class="back" routerLink="/goals">← Lista celów</a>
+
+  @if (loading()) {
+    <p class="state">Ładowanie celu…</p>
+  } @else if (error() && !goal()) {
+    <p class="state state--error">{{ error() }}</p>
+  } @else if (goal(); as item) {
+    <article class="panel">
+      <header class="panel__head">
+        <div class="panel__title">
+          <h1>{{ item.title }}</h1>
+          <span class="badge" [class.badge--done]="item.status === 'COMPLETED'">{{ statusLabel() }}</span>
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          class="kebab"
+          [matMenuTriggerFor]="goalMenu"
+          [disabled]="busy()"
+          aria-label="Opcje celu"
+        >
+          <span class="material-symbols-outlined">more_vert</span>
+        </button>
+        <mat-menu #goalMenu="matMenu">
+          @if (item.status !== 'COMPLETED') {
+            <button mat-menu-item type="button" (click)="complete()">Oznacz jako ukończony</button>
+          }
+          <button mat-menu-item type="button" (click)="goToEdit()">Edytuj</button>
+          <button mat-menu-item type="button" class="danger-item" (click)="remove()">Usuń</button>
+        </mat-menu>
+      </header>
+
+      @if (error()) {
+        <p class="state state--error">{{ error() }}</p>
+      }
+
+      <div class="block">
+        <h2>Opis</h2>
+        <p class="desc">{{ item.description || 'Brak opisu.' }}</p>
+      </div>
+      <div class="block">
+        <h2>Termin realizacji</h2>
+        <p>{{ item.deadline || 'brak' }}</p>
+      </div>
+      <div class="block">
+        <h2>Postęp</h2>
+        <div class="progress">
+          <div class="bar" aria-hidden="true">
+            <span [style.width.%]="item.progress"></span>
+          </div>
+          <span class="progress__value">{{ item.progress }}%</span>
+        </div>
+      </div>
+    </article>
+
+    <section class="panel">
+      <div class="tasks__head">
+        <h2>Zadania</h2>
+        <button mat-flat-button type="button" class="add-task">Dodaj zadanie</button>
+      </div>
+      <p class="empty">Brak zadań przypisanych do tego celu.</p>
+    </section>
+  }
+</section>

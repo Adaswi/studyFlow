@@ -12,9 +12,19 @@
     </div>
     @if (auth.session()) {
       <nav class="navbar__tabs">
-        <a class="navbar__tab navbar__tab--active" routerLink="/">Dashboard</a>
-        @for (tab of tabs.slice(1); track tab) {
-          <span class="navbar__tab navbar__tab--disabled">{{ tab }}</span>
+        @for (tab of tabs; track tab.label) {
+          @if (tab.path) {
+            <a
+              class="navbar__tab"
+              [routerLink]="tab.path"
+              routerLinkActive="navbar__tab--active"
+              [routerLinkActiveOptions]="{ exact: tab.path === '/' }"
+            >
+              {{ tab.label }}
+            </a>
+          } @else {
+            <span class="navbar__tab navbar__tab--disabled">{{ tab.label }}</span>
+          }
         }
       </nav>
     }

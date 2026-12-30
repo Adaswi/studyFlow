@@ -254,6 +254,8 @@ Funkcjonalność Auth:
 
 Tabela `profiles` (RLS i trigger przy rejestracji) jest skonfigurowana w projekcie Supabase.
 
+Tabela `goals` przechowuje cele edukacyjne. Kolumna `user_id` ma wartość domyślną `auth.uid()`, więc INSERT z aplikacji nie przesyła identyfikatora właściciela. RLS ogranicza SELECT, INSERT, UPDATE i DELETE do wierszy, w których `user_id = auth.uid()`. W bazie używane są nazwy `user_id` i `created_at`; aplikacja mapuje je na `userId` i `createdAt`.
+
 Po poprawnym zalogowaniu użytkownik otrzymuje token dostępu wykorzystywany podczas komunikacji z API.
 
 Dostęp do zasobów aplikacji będzie ograniczony wyłącznie do danych należących do aktualnie zalogowanego użytkownika. W tym celu zostaną skonfigurowane reguły Row Level Security (RLS) w bazie danych Supabase. Same zabezpieczenia po stronie Angulara nie są wystarczające do ochrony danych.
