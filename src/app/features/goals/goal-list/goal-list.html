@@ -1,0 +1,87 @@
+<section class="page">
+  <header class="page__head">
+    <div>
+      <h1>Cele edukacyjne</h1>
+      <p>Przeglądaj i filtruj swoje cele.</p>
+    </div>
+    <a mat-flat-button class="primary" routerLink="/goals/new">Dodaj cel</a>
+  </header>
+
+  <div class="toolbar">
+    <label class="field">
+      <span class="field__label">Szukaj</span>
+      <input
+        class="field__control"
+        type="search"
+        placeholder="Szukaj po nazwie"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="field__label">Status</span>
+      <select class="field__control" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+        <option value="">Wszystkie</option>
+        <option value="ACTIVE">Aktywne</option>
+        <option value="COMPLETED">Ukończone</option>
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Ładowanie celów…</p>
+  } @else if (error()) {
+    <p class="state state--error">{{ error() }}</p>
+  } @else if (filtered().length === 0) {
+    <p class="state">Brak celów edukacyjnych.</p>
+  } @else {
+    <ul class="cards">
+      @for (goal of filtered(); track goal.id) {
+        <li>
+          <article class="card">
+            <div class="card__head">
+              <a class="card__heading" [routerLink]="['/goals', goal.id]">
+                <h2>{{ goal.title }}</h2>
+                <span class="badge" [class.badge--done]="goal.status === 'COMPLETED'">
+                  {{ statusLabel(goal.status) }}
+                </span>
+              </a>
+              <button
+                mat-icon-button
+                type="button"
+                class="kebab"
+                [matMenuTriggerFor]="goalMenu"
+                [disabled]="busyId() === goal.id"
+                aria-label="Opcje celu"
+              >
+                <span class="material-symbols-outlined">more_vert</span>
+              </button>
+              <mat-menu #goalMenu="matMenu">
+                @if (goal.status !== 'COMPLETED') {
+                  <button mat-menu-item type="button" (click)="complete(goal)">Oznacz jako ukończony</button>
+                }
+                <button mat-menu-item type="button" (click)="goToEdit(goal)">Edytuj</button>
+                <button mat-menu-item type="button" class="danger-item" (click)="remove(goal)">Usuń</button>
+              </mat-menu>
+            </div>
+            <a class="card__body" [routerLink]="['/goals', goal.id]">
+              <div class="block">
+                <h3>Termin realizacji</h3>
+                <p>{{ goal.deadline || 'brak' }}</p>
+              </div>
+              <div class="block">
+                <h3>Postęp</h3>
+                <div class="progress">
+                  <div class="bar" aria-hidden="true">
+                    <span [style.width.%]="goal.progress"></span>
+                  </div>
+                  <span class="progress__value">{{ goal.progress }}%</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        </li>
+      }
+    </ul>
+  }
+</section>

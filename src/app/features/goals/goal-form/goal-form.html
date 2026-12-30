@@ -1,0 +1,39 @@
+<section class="page">
+  <article class="card">
+    <h1>{{ isCreate ? 'Nowy cel' : 'Edycja celu' }}</h1>
+    <p class="lead">{{ isCreate ? 'Uzupełnij nazwę, opis i termin realizacji.' : 'Zmień dane celu edukacyjnego.' }}</p>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Nazwa
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input matInput formControlName="title" placeholder="Przygotowanie do egzaminu" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <mat-error>Podaj nazwę celu.</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label>
+        Opis
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <textarea matInput rows="4" formControlName="description" placeholder="Co chcesz osiągnąć?"></textarea>
+        </mat-form-field>
+      </label>
+
+      <label>
+        Termin realizacji
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input matInput type="date" formControlName="deadline" />
+        </mat-form-field>
+      </label>
+
+      <button mat-flat-button class="primary" type="submit" [disabled]="loading()">Zapisz</button>
+      <a mat-stroked-button class="secondary" [routerLink]="isCreate ? '/goals' : ['/goals', goalId]">Anuluj</a>
+    </form>
+  </article>
+</section>
