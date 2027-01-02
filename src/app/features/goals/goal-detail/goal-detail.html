@@ -57,9 +57,37 @@
     <section class="panel">
       <div class="tasks__head">
         <h2>Zadania</h2>
-        <button mat-flat-button type="button" class="add-task">Dodaj zadanie</button>
+        <button mat-flat-button type="button" class="add-task" (click)="addTask()">Dodaj zadanie</button>
       </div>
-      <p class="empty">Brak zadań przypisanych do tego celu.</p>
+      @if (tasks().length === 0) {
+        <p class="empty">Brak zadań przypisanych do tego celu.</p>
+      } @else {
+        <ul class="task-list">
+          @for (task of tasks(); track task.id) {
+            <li>
+              <a class="task-row" [routerLink]="['/tasks', task.id]">
+                <span
+                  class="check"
+                  [class.check--on]="task.status === 'DONE'"
+                  aria-hidden="true"
+                ></span>
+                <span class="task-row__title">{{ task.title }}</span>
+                <span class="badges">
+                  <span class="badge" [class.badge--done]="task.status === 'DONE'">{{ taskStatusLabel(task.status) }}</span>
+                  <span
+                    class="badge"
+                    [class.badge--optional]="task.priority === 'OPTIONAL'"
+                    [class.badge--normal]="task.priority === 'NORMAL'"
+                    [class.badge--high]="task.priority === 'HIGH'"
+                    [class.badge--critical]="task.priority === 'CRITICAL'"
+                  >{{ priorityLabel(task.priority) }}</span>
+                </span>
+                <span class="task-row__meta">{{ task.deadline || 'brak terminu' }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 </section>

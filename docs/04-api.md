@@ -256,6 +256,8 @@ Tabela `profiles` (RLS i trigger przy rejestracji) jest skonfigurowana w projekc
 
 Tabela `goals` przechowuje cele edukacyjne. Kolumna `user_id` ma wartość domyślną `auth.uid()`, więc INSERT z aplikacji nie przesyła identyfikatora właściciela. RLS ogranicza SELECT, INSERT, UPDATE i DELETE do wierszy, w których `user_id = auth.uid()`. W bazie używane są nazwy `user_id` i `created_at`; aplikacja mapuje je na `userId` i `createdAt`.
 
+Tabela `tasks` przechowuje zadania. Kolumna `user_id` ma wartość domyślną `auth.uid()`, a `goal_id` wskazuje cel (`ON DELETE CASCADE`). INSERT z aplikacji nie przesyła `user_id`. RLS ogranicza operacje do wierszy użytkownika, których `goal_id` należy do jego celu. Postęp celu (`goals.progress`) jest przeliczany w `GoalService.recalculateProgress`: ukończone zadania / wszystkie zadania × 100 (zaokrąglenie). Cel bez zadań: 0%, chyba że status to COMPLETED — wtedy 100%. COMPLETED wraca na ACTIVE, gdy postęp spadnie poniżej 100%. Samo ukończenie wszystkich zadań nie ustawia COMPLETED; robi to tylko „Oznacz jako ukończony”, które oznacza wszystkie zadania jako DONE i ustawia postęp 100%.
+
 Po poprawnym zalogowaniu użytkownik otrzymuje token dostępu wykorzystywany podczas komunikacji z API.
 
 Dostęp do zasobów aplikacji będzie ograniczony wyłącznie do danych należących do aktualnie zalogowanego użytkownika. W tym celu zostaną skonfigurowane reguły Row Level Security (RLS) w bazie danych Supabase. Same zabezpieczenia po stronie Angulara nie są wystarczające do ochrony danych.

@@ -81,10 +81,44 @@ export class GoalService {
   }
 
   async markCompleted(id: string): Promise<Goal> {
+    const { error: tasksError } = await supabase.from('tasks').update({ status: 'DONE' }).eq('goal_id', id);
+    if (tasksError) throw new Error(tasksError.message);
     const { data, error } = await supabase
       .from('goals')
       .update({ status: 'COMPLETED', progress: 100 })
       .eq('id', id)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return this.map(data as GoalRow);
+  }
+
+  async recalculateProgress(goalId: string): Promise<Goal> {
+    const { data: goalRow, error: goalError } = await supabase.from('goals').select('*').eq('id', goalId).maybeSingle();
+    if (goalError) throw new Error(goalError.message);
+    if (!goalRow) throw new Error('Nie znaleziono celu.');
+    const goal = this.map(goalRow as GoalRow);
+
+    const { data: taskRows, error: tasksError } = await supabase.from('tasks').select('status').eq('goal_id', goalId);
+    if (tasksError) throw new Error(tasksError.message);
+
+    const total = taskRows?.length ?? 0;
+    let status = goal.status;
+    let progress: number;
+    if (total === 0) {
+      progress = status === 'COMPLETED' ? 100 : 0;
+    } else {
+      const done = (taskRows ?? []).filter((row) => row.status === 'DONE').length;
+      progress = Math.round((done / total) * 100);
+      if (progress < 100 && status === 'COMPLETED') {
+        status = 'ACTIVE';
+      }
+    }
+
+    const { data, error } = await supabase
+      .from('goals')
+      .update({ status, progress })
+      .eq('id', goalId)
       .select()
       .single();
     if (error) throw new Error(error.message);

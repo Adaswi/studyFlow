@@ -1,0 +1,69 @@
+<section class="page">
+  <a class="back" routerLink="/tasks">← Lista zadań</a>
+
+  @if (loading()) {
+    <p class="state">Ładowanie zadania…</p>
+  } @else if (error() && !task()) {
+    <p class="state state--error">{{ error() }}</p>
+  } @else if (task(); as item) {
+    <article class="panel">
+      <header class="panel__head">
+        <div class="panel__title">
+          <h1>{{ item.title }}</h1>
+          <span class="badges">
+            <span class="badge" [class.badge--done]="item.status === 'DONE'">{{ statusLabel(item.status) }}</span>
+            <span
+              class="badge"
+              [class.badge--optional]="item.priority === 'OPTIONAL'"
+              [class.badge--normal]="item.priority === 'NORMAL'"
+              [class.badge--high]="item.priority === 'HIGH'"
+              [class.badge--critical]="item.priority === 'CRITICAL'"
+            >{{ priorityLabel(item.priority) }}</span>
+          </span>
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          class="kebab"
+          [matMenuTriggerFor]="taskMenu"
+          [disabled]="busy()"
+          aria-label="Opcje zadania"
+        >
+          <span class="material-symbols-outlined">more_vert</span>
+        </button>
+        <mat-menu #taskMenu="matMenu">
+          @if (item.status !== 'DONE') {
+            <button mat-menu-item type="button" (click)="complete()">Oznacz jako wykonane</button>
+          }
+          <button mat-menu-item type="button" (click)="goToEdit()">Edytuj</button>
+          <button mat-menu-item type="button" class="danger-item" (click)="remove()">Usuń</button>
+        </mat-menu>
+      </header>
+
+      @if (error()) {
+        <p class="state state--error">{{ error() }}</p>
+      }
+
+      <div class="block">
+        <h2>Opis</h2>
+        <p class="desc">{{ item.description || 'Brak opisu.' }}</p>
+      </div>
+      <div class="block">
+        <h2>Termin realizacji</h2>
+        <p>{{ item.deadline || 'brak' }}</p>
+      </div>
+      <div class="block">
+        <h2>Cel edukacyjny</h2>
+        <a class="goal-link" [routerLink]="['/goals', item.goalId]">{{ item.goalTitle || 'Cel' }}</a>
+      </div>
+    </article>
+
+    <section class="panel">
+      <div class="materials__head">
+        <h2>Materiały</h2>
+        <button mat-flat-button type="button" class="add-material">Dodaj materiał</button>
+      </div>
+      <p class="empty">Brak materiałów przypisanych do tego zadania.</p>
+    </section>
+  }
+</section>

@@ -1,0 +1,78 @@
+<section class="page">
+  <article class="card">
+    <h1>{{ isCreate ? 'Nowe zadanie' : 'Edycja zadania' }}</h1>
+    <p class="lead">
+      {{ isCreate ? 'Uzupełnij dane zadania i przypisz je do celu.' : 'Zmień dane zadania.' }}
+    </p>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Nazwa
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input matInput formControlName="title" placeholder="Powtórka rozdziału 3" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <mat-error>Podaj nazwę zadania.</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label>
+        Opis
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <textarea matInput rows="4" formControlName="description" placeholder="Co trzeba zrobić?"></textarea>
+        </mat-form-field>
+      </label>
+
+      <label>
+        Cel edukacyjny
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select formControlName="goalId">
+            @for (goal of goals(); track goal.id) {
+              <mat-option [value]="goal.id">{{ goal.title }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.goalId.touched && form.controls.goalId.invalid) {
+            <mat-error>Wybierz cel edukacyjny.</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label>
+        Priorytet
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select formControlName="priority">
+            <mat-option value="CRITICAL">Krytyczny</mat-option>
+            <mat-option value="HIGH">Wysoki</mat-option>
+            <mat-option value="NORMAL">Standardowy</mat-option>
+            <mat-option value="OPTIONAL">Opcjonalny</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </label>
+
+      <label>
+        Status
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select formControlName="status">
+            <mat-option value="TODO">Oczekujące</mat-option>
+            <mat-option value="IN_PROGRESS">W trakcie</mat-option>
+            <mat-option value="DONE">Wykonane</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </label>
+
+      <label>
+        Termin realizacji
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input matInput type="date" formControlName="deadline" />
+        </mat-form-field>
+      </label>
+
+      <button mat-flat-button class="primary" type="submit" [disabled]="loading()">Zapisz</button>
+      <a mat-stroked-button class="secondary" [routerLink]="cancelLink()">Anuluj</a>
+    </form>
+  </article>
+</section>
