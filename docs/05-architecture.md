@@ -42,6 +42,10 @@ src/app/
 │   │   ├── goal-form/
 │   │   └── goal.service.ts
 │   ├── tasks/
+│   │   ├── task-list/
+│   │   ├── task-detail/
+│   │   ├── task-form/
+│   │   └── task.service.ts
 │   ├── materials/
 │   ├── schedule/
 │   ├── statistics/
@@ -51,7 +55,7 @@ src/app/
 ```
 
 - **core/** – klient Supabase oraz guardy (`authGuard`, `guestGuard`).
-- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron oraz serwis. Typy celu są w `goal.service.ts`. Trasy celów są w `app.routes.ts` (jak auth).
+- **features/** – obszary funkcjonalne. W katalogu feature’a znajdują się komponenty stron oraz serwisy. Trasy są w `app.routes.ts`.
 - **app.routes.ts** – główna konfiguracja routingu.
 - **app.ts** – główny komponent aplikacji (navbar i `router-outlet`).
 
@@ -82,7 +86,8 @@ Przykładowy przepływ danych podczas pobierania zadań:
 2. Komponent listy wywołuje metodę `task.service` znajdującego się w tym samym katalogu.
 3. Serwis pobiera dane z Supabase.
 4. Komponent zapisuje wynik w Signals (lista, loading, błąd) i odświeża widok.
-5. Serwis celów nie trzyma globalnej listy — stan należy do otwartego ekranu. Sesja użytkownika nadal jest w `AuthService`.
+5. Serwis celów i serwis zadań nie trzymają globalnej listy — stan należy do otwartego ekranu. Sesja użytkownika nadal jest w `AuthService`.
+6. Po utworzeniu, edycji lub usunięciu zadania `TaskService` woła `GoalService.recalculateProgress`. `GoalService` nie wstrzykuje `TaskService`; przy ukończeniu celu sam aktualizuje tabelę `tasks`.
 
 Komunikacja z backendem będzie obejmować dodawanie, pobieranie, edytowanie i usuwanie celów, zadań oraz materiałów. Operacje na plikach będą realizowane za pomocą Supabase Storage, natomiast ich podstawowe informacje będą przechowywane w bazie danych.
 

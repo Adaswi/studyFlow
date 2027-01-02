@@ -1,0 +1,113 @@
+<section class="page">
+  <header class="page__head">
+    <div>
+      <h1>Zadania</h1>
+      <p>Przeglądaj i filtruj swoje zadania.</p>
+    </div>
+    <a mat-flat-button class="primary" routerLink="/tasks/new">Dodaj zadanie</a>
+  </header>
+
+  <div class="toolbar">
+    <label class="field">
+      <span class="field__label">Szukaj</span>
+      <input
+        class="field__control"
+        type="search"
+        placeholder="Szukaj po nazwie"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </label>
+    <label class="field field--select">
+      <span class="field__label">Status</span>
+      <select class="field__control" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+        <option value="">Wszystkie</option>
+        <option value="TODO">Oczekujące</option>
+        <option value="IN_PROGRESS">W trakcie</option>
+        <option value="DONE">Wykonane</option>
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="field__label">Priorytet</span>
+      <select class="field__control" [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
+        <option value="">Wszystkie</option>
+        <option value="CRITICAL">Krytyczny</option>
+        <option value="HIGH">Wysoki</option>
+        <option value="NORMAL">Standardowy</option>
+        <option value="OPTIONAL">Opcjonalny</option>
+      </select>
+    </label>
+    <label class="field field--select">
+      <span class="field__label">Cel edukacyjny</span>
+      <select class="field__control" [ngModel]="goalFilter()" (ngModelChange)="goalFilter.set($event)">
+        <option value="">Wszystkie</option>
+        @for (goal of goals(); track goal.id) {
+          <option [value]="goal.id">{{ goal.title }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Ładowanie zadań…</p>
+  } @else if (error()) {
+    <p class="state state--error">{{ error() }}</p>
+  } @else if (filtered().length === 0) {
+    <p class="state">Brak zadań.</p>
+  } @else {
+    <ul class="cards">
+      @for (task of filtered(); track task.id) {
+        <li>
+          <article class="card">
+            <div class="card__head">
+              <a class="card__heading" [routerLink]="['/tasks', task.id]">
+                <h2>{{ task.title }}</h2>
+                <span class="badges">
+                  <span class="badge" [class.badge--done]="task.status === 'DONE'">
+                    {{ statusLabel(task.status) }}
+                  </span>
+                  <span
+                    class="badge"
+                    [class.badge--optional]="task.priority === 'OPTIONAL'"
+                    [class.badge--normal]="task.priority === 'NORMAL'"
+                    [class.badge--high]="task.priority === 'HIGH'"
+                    [class.badge--critical]="task.priority === 'CRITICAL'"
+                  >
+                    {{ priorityLabel(task.priority) }}
+                  </span>
+                </span>
+              </a>
+              <button
+                mat-icon-button
+                type="button"
+                class="kebab"
+                [matMenuTriggerFor]="taskMenu"
+                [disabled]="busyId() === task.id"
+                aria-label="Opcje zadania"
+              >
+                <span class="material-symbols-outlined">more_vert</span>
+              </button>
+              <mat-menu #taskMenu="matMenu">
+                @if (task.status !== 'DONE') {
+                  <button mat-menu-item type="button" (click)="complete(task)">Oznacz jako wykonane</button>
+                }
+                <button mat-menu-item type="button" (click)="goToEdit(task)">Edytuj</button>
+                <button mat-menu-item type="button" class="danger-item" (click)="remove(task)">Usuń</button>
+              </mat-menu>
+            </div>
+            <a class="card__body" [routerLink]="['/tasks', task.id]">
+              <div class="block">
+                <h3>Termin realizacji</h3>
+                <p>{{ task.deadline || 'brak' }}</p>
+              </div>
+              <div class="block">
+                <h3>Cel edukacyjny</h3>
+                <p>{{ task.goalTitle || 'brak' }}</p>
+              </div>
+            </a>
+          </article>
+        </li>
+      }
+    </ul>
+  }
+</section>
